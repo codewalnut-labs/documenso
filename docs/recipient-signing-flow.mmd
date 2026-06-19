@@ -9,17 +9,26 @@ config:
 ---
 flowchart TD
     Open([Open signing link]):::step
-    Validate[Validate signing token]:::step
+    Validate[Validate recipient token]:::step
     TokenValid{Token valid?}:::decision
-    Load[Load document]:::step
-    Fill[Fill required fields]:::step
-    Submit[Submit signature]:::step
-    Success([Signing success]):::success
     Invalid([Invalid-token error]):::error
+    Load[Load document and fields]:::step
+    Render[Show recipient signing page]:::step
+    Action{Recipient action?}:::decision
+    RejectReason[Submit rejection reason]:::step
+    Rejected([Reject document]):::error
+    Fill[Fill required fields]:::step
+    FieldsComplete{Required fields complete?}:::decision
+    Submit[Submit signature]:::step
+    Complete([Complete signing]):::success
 
     Open --> Validate --> TokenValid
-    TokenValid -->|Yes| Load --> Fill --> Submit --> Success
     TokenValid -->|No| Invalid
+    TokenValid -->|Yes| Load --> Render --> Action
+    Action -->|Reject| RejectReason --> Rejected
+    Action -->|Sign| Fill --> FieldsComplete
+    FieldsComplete -->|No| Fill
+    FieldsComplete -->|Yes| Submit --> Complete
 
     classDef step fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#0f172a
     classDef decision fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#0f172a
